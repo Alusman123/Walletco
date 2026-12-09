@@ -18,29 +18,28 @@ public class ExpenseTracker {
     }
 
     public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-        input.useLocale(Locale.US);
+        try (Scanner input = new Scanner(System.in)) {
+            input.useLocale(Locale.US);
 
-        while (true) {
-            System.out.println("=====================================");
-            System.out.println("   STUDENT ALLOWANCE & EXPENSE TRACKER");
-            System.out.println("=====================================");
+            while (true) {
+                System.out.println("=====================================");
+                System.out.println("   STUDENT ALLOWANCE & EXPENSE TRACKER");
+                System.out.println("=====================================");
 
-            String studentName = readNonEmptyText(input, "Enter Student Name: ");
-            double allowance = readPositiveNumber(input, "Enter Allowance Amount: ₱");
-            List<Expense> expenses = readExpenses(input);
+                String studentName = readNonEmptyText(input, "Enter Student Name: ");
+                double allowance = readPositiveNumber(input, "Enter Allowance Amount: ₱");
+                List<Expense> expenses = readExpenses(input);
 
-            printSummary(studentName, allowance, expenses);
+                printSummary(studentName, allowance, expenses);
 
-            if (!readYesNo(input, "\nTrack Again? (yes/no): ")) {
-                System.out.println("Thank you for using the Expense Tracker!");
-                break;
+                if (!readYesNo(input, "\nTrack Again? (yes/no): ")) {
+                    System.out.println("Thank you for using the Expense Tracker!");
+                    break;
+                }
+                System.out.println();
             }
-            System.out.println();
         }
-        input.close();
     }
-
 
     private static String readNonEmptyText(Scanner input, String prompt) {
         String value;
@@ -87,24 +86,26 @@ public class ExpenseTracker {
             System.out.println("4 - 🛍️ Personal Items");
             System.out.println("5 - 📝 Other");
             System.out.print("Enter choice (1-5): ");
-            
+
             String choice = input.nextLine().trim();
-            
-            switch (choice) {
-                case "1": return "🍔 Food & Meals";
-                case "2": return "🚌 Transportation";
-                case "3": return "📚 School Supplies";
-                case "4": return "🛍️ Personal Items";
-                case "5": return "📝 Other";
-                default:
+
+            return switch (choice) {
+                case "1" -> "🍔 Food & Meals";
+                case "2" -> "🚌 Transportation";
+                case "3" -> "📚 School Supplies";
+                case "4" -> "🛍️ Personal Items";
+                case "5" -> "📝 Other";
+                default -> {
                     System.out.println("❌ Please enter a number from 1 to 5");
-            }
+                    yield null;
+                }
+            };
         }
     }
 
     private static List<Expense> readExpenses(Scanner input) {
         List<Expense> expenseList = new ArrayList<>();
-        
+
         while (true) {
             if (!readYesNo(input, "\nAdd an Expense? (yes/no): ")) break;
 
@@ -127,7 +128,7 @@ public class ExpenseTracker {
 
         System.out.println("\n========== SUMMARY: " + name.toUpperCase() + " ==========");
         System.out.printf("Total Allowance:   ₱%,.2f%n", allowance);
-        
+
         if (!expenses.isEmpty()) {
             System.out.println("\n📋 EXPENSES:");
             for (Expense e : expenses) {
@@ -136,7 +137,7 @@ public class ExpenseTracker {
         } else {
             System.out.println("\n📋 No expenses recorded.");
         }
-        
+
         System.out.println("------------------------------------------");
         System.out.printf("Total Expenses:    ₱%,.2f%n", totalExpenses);
         System.out.printf("Remaining Balance: ₱%,.2f%n", balance);
