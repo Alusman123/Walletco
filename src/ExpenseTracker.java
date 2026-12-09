@@ -1,32 +1,45 @@
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
 public class ExpenseTracker {
 
-    public static void main(String[] args) {
-        Scanner input = new Scanner(System.in);
-        input.useLocale(Locale.US);
+    static class Expense {
+        String category;
+        String description;
+        double amount;
 
-        while (true) {
-            System.out.println("=====================================");
-            System.out.println("   STUDENT ALLOWANCE & EXPENSE TRACKER");
-            System.out.println("=====================================");
-
-            String studentName = readNonEmptyText(input, "Enter Student Name: ");
-            double allowance = readPositiveNumber(input, "Enter Allowance Amount: ₱");
-            double totalExpenses = readExpenses(input);
-
-            printSummary(studentName, allowance, totalExpenses);
-
-            if (!readYesNo(input, "Track Again? (yes/no): ")) {
-                System.out.println("Thank you for using the Expense Tracker!");
-                break;
-            }
-            System.out.println();
+        Expense(String category, String description, double amount) {
+            this.category = category;
+            this.description = description;
+            this.amount = amount;
         }
-        input.close();
     }
 
+    public static void main(String[] args) {
+        try (Scanner input = new Scanner(System.in)) {
+            input.useLocale(Locale.US);
+
+            while (true) {
+                System.out.println("=====================================");
+                System.out.println("   STUDENT ALLOWANCE & EXPENSE TRACKER");
+                System.out.println("=====================================");
+
+                String studentName = readNonEmptyText(input, "Enter Student Name: ");
+                double allowance = readPositiveNumber(input, "Enter Allowance Amount: ₱");
+                List<Expense> expenses = readExpenses(input);
+
+                printSummary(studentName, allowance, expenses);
+
+                if (!readYesNo(input, "\nTrack Again? (yes/no): ")) {
+                    System.out.println("Thank you for using the Expense Tracker!");
+                    break;
+                }
+                System.out.println();
+            }
+        }
+    }
 
     private static String readNonEmptyText(Scanner input, String prompt) {
         String value;
@@ -64,38 +77,79 @@ public class ExpenseTracker {
         }
     }
 
-    private static double readExpenses(Scanner input) {
-        double totalExpenses = 0;
+    private static String readCategory(Scanner input) {
+        while (true) {
+            System.out.println("\n📂 Choose a Category:");
+            System.out.println("1 - 🍔 Food & Meals");
+            System.out.println("2 - 🚌 Transportation");
+            System.out.println("3 - 📚 School Supplies");
+            System.out.println("4 - 🛍️ Personal Items");
+            System.out.println("5 - 📝 Other");
+            System.out.print("Enter choice (1-5): ");
+
+            String choice = input.nextLine().trim();
+
+            return switch (choice) {
+                case "1" -> "🍔 Food & Meals";
+                case "2" -> "🚌 Transportation";
+                case "3" -> "📚 School Supplies";
+                case "4" -> "🛍️ Personal Items";
+                case "5" -> "📝 Other";
+                default -> {
+                    System.out.println("❌ Please enter a number from 1 to 5");
+                    yield null;
+                }
+            };
+        }
+    }
+
+    private static List<Expense> readExpenses(Scanner input) {
+        List<Expense> expenseList = new ArrayList<>();
+
         while (true) {
             if (!readYesNo(input, "\nAdd an Expense? (yes/no): ")) break;
 
-            System.out.print("Enter Expense Description: ");
-            String desc = input.nextLine().trim();
+            String category = readCategory(input);
+            String desc = readNonEmptyText(input, "Enter Expense Description: ");
             double amount = readPositiveNumber(input, "Enter Expense Amount: ₱");
 
-            totalExpenses += amount;
-            System.out.println("✅ Expense Saved: " + desc + " - ₱" + String.format("%.2f", amount));
+            expenseList.add(new Expense(category, desc, amount));
+            System.out.println("✅ Expense Saved: " + category + " | " + desc + " - ₱" + String.format("%.2f", amount));
         }
-        return totalExpenses;
+        return expenseList;
     }
 
-    private static void printSummary(String name, double allowance, double expenses) {
-        double balance = allowance - expenses;
-        
-        String status = "";
-          if (balance > 0) {
-        	  status = "within budget";
-          } else if (balance == 0) {
-        	  status = "exact budget";
-          } else if (balance < 0 ) {
-        	  status = "over budget";
-          }
-          
+    private static void printSummary(String name, double allowance, List<Expense> expenses) {
+        double totalExpenses = 0;
+        for (Expense e : expenses) {
+            totalExpenses += e.amount;
+        }
+        double balance = allowance - totalExpenses;
+      String status = "";
+      if (balance > 0) {
+        status = "within budget";
+      } else if (balance == 0){
+        status = "exact budget";
+      } else {
+        status = "over budget";
+      }
+
         System.out.println("\n========== SUMMARY: " + name.toUpperCase() + " ==========");
         System.out.printf("Total Allowance:   ₱%,.2f%n", allowance);
-        System.out.printf("Total Expenses:    ₱%,.2f%n", expenses);
+
+        if (!expenses.isEmpty()) {
+            System.out.println("\n📋 EXPENSES:");
+            for (Expense e : expenses) {
+                System.out.printf("  %s | %s - ₱%,.2f%n", e.category, e.description, e.amount);
+            }
+        } else {
+            System.out.println("\n📋 No expenses recorded.");
+        }
+
+        System.out.println("------------------------------------------");
+        System.out.printf("Total Expenses:    ₱%,.2f%n", totalExpenses);
         System.out.printf("Remaining Balance: ₱%,.2f%n", balance);
-        System.out.println("Budget status: " + status);
+        System.out.println("budget status: " + status);
         System.out.println("==========================================\n");
     }
 }
