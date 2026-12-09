@@ -81,10 +81,21 @@ public class ExpenseTracker {
 
     private static void printSummary(String name, double allowance, double expenses) {
         double balance = allowance - expenses;
+        
+        String status = "";
+          if (balance > 0) {
+        	  status = "within budget";
+          } else if (balance == 0) {
+        	  status = "exact budget";
+          } else if (balance < 0 ) {
+        	  status = "over budget";
+          }
+          
         System.out.println("\n========== SUMMARY: " + name.toUpperCase() + " ==========");
         System.out.printf("Total Allowance:   ₱%,.2f%n", allowance);
         System.out.printf("Total Expenses:    ₱%,.2f%n", expenses);
         System.out.printf("Remaining Balance: ₱%,.2f%n", balance);
+        System.out.println("Budget status: " + status);
         System.out.println("==========================================\n");
     }
 }
