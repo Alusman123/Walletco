@@ -157,7 +157,6 @@ public class ExpenseTracker {
         return expenseList;
     }
 
-    // NEW FEATURE 1: EDIT EXPENSE
     private static void editExpenses(Scanner input, List<Expense> expenses) {
 
         if (expenses.isEmpty()) {
@@ -233,7 +232,6 @@ public class ExpenseTracker {
         }
     }
 
-    // NEW FEATURE 2: SAVINGS GOAL
     private static void checkSavingsGoal(double balance, double savingsGoal) {
 
         System.out.println("\n========== SAVINGS GOAL ==========");
@@ -302,7 +300,6 @@ public class ExpenseTracker {
                     Math.abs(balance));
         }
 
-        // Display Savings Goal
         checkSavingsGoal(balance, savingsGoal);
         System.out.println("==========================================\n");
     }
