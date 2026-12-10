@@ -150,6 +150,8 @@ public class ExpenseTracker {
         System.out.printf("Total Expenses:    ₱%,.2f%n", totalExpenses);
         System.out.printf("Remaining Balance: ₱%,.2f%n", balance);
         System.out.println("budget status: " + status);
+        if (balance < 0) {
+        	System.out.printf("!WARNING!: you have exceeded your allowance by ₱%.2f%n " , Math.abs(balance)); }
         System.out.println("==========================================\n");
     }
 }
