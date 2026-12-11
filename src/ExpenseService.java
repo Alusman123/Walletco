@@ -16,7 +16,11 @@ public class ExpenseService {
         return new ArrayList<>(expenses);
     }
 
-    public void updateExpense(int index, Expense updatedExpense) {
+    public Expense getExpenseByIndex(int index) {
+        return expenses.get(index);
+    }
+
+    public void editExpense(int index, Expense updatedExpense) {
         expenses.set(index, updatedExpense);
     }
 
@@ -34,8 +38,12 @@ public class ExpenseService {
 
     public String getBudgetStatus(double allowance) {
         double balance = getRemainingBalance(allowance);
-        if (balance > 0) return "within budget ✅";
-        else if (balance == 0) return "exact budget ✅";
-        else return "over budget ⚠️";
+        if (balance > 0) {
+            return "within budget ✅";
+        } else if (balance == 0) {
+            return "exact budget ✅";
+        } else {
+            return "over budget ⚠️";
+        }
     }
 }
