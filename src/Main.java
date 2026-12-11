@@ -22,6 +22,8 @@ public class Main {
                     service.addExpense(new Expense(category, desc, amount));
                 }
 
+                ui.editExpenseMenu(service);
+
                 double savingsGoal = ui.readPositiveNumber("\nEnter Your Savings Goal: ₱");
                 ui.printSummary(name, allowance, service, savingsGoal);
 
